@@ -288,7 +288,7 @@ This page catalogs developer tools and infrastructure for Rootstock. Use the fil
     color="orange"
     linkHref="https://coinstats.app/api?utm_source=rootstock&utm_medium=ecosystem_listing"
     linkTitle="Access on-chain data"
-    description="CoinStats API is a REST API for Rootstock wallet balances (connection ID rootstock-wallet) and crypto prices and market data from 200+ exchanges. The free tier includes 20,000 credits per month."
+    description="CoinStats API is a REST API for Rootstock wallet balances and DeFi positions (connection ID rootstock-wallet), plus crypto prices and market data from 200+ exchanges. The free tier includes 20,000 credits per month."
   />
 <FilterItem
     value="deploy, sc, sdk, demos, dev-tools"
