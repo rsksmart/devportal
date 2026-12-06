@@ -32,7 +32,9 @@ const PAGE_LIMIT = '10000';
 
 /**
  * Reads one page of `vercel logs --json` output. Returns the clean events,
- * the next-page cursor and how many log records were seen.
+ * the next-page cursor and how many log records were seen. Throws when the
+ * summary line is missing, or says there is more without a cursor, so a
+ * partial window never looks like a complete one.
  * Each line is {"type":"log"|"request","data":{...}}; the last line is a
  * summary with pagination.hasMore and pagination.next.
  */
@@ -40,6 +42,7 @@ export function extractEvents(stdout) {
   const events = [];
   let next = null;
   let records = 0;
+  let sawSummary = false;
   for (const line of stdout.split('\n')) {
     if (!line.trim()) continue;
     let record;
@@ -48,10 +51,15 @@ export function extractEvents(stdout) {
     } catch {
       continue;
     }
-    if (record && record.pagination) {
-      next = record.pagination.hasMore && typeof record.pagination.next === 'string'
-        ? record.pagination.next
-        : null;
+    if (record && (record.type === 'summary' || record.pagination)) {
+      sawSummary = true;
+      const pagination = record.pagination || {};
+      if (pagination.hasMore) {
+        if (typeof pagination.next !== 'string' || !pagination.next) {
+          throw new Error('Vercel says there are more pages but gave no cursor; refusing to write a partial report.');
+        }
+        next = pagination.next;
+      }
       continue;
     }
     if (!record || record.type !== 'log' || !record.data) continue;
@@ -62,6 +70,9 @@ export function extractEvents(stdout) {
     const event = parseEventLine(JSON.stringify({message}));
     // Written back in the logger's shape so agent-reads-report.mjs reads it as-is.
     if (event) events.push({evt: 'agent_read', v: 1, ...event});
+  }
+  if (!sawSummary) {
+    throw new Error('No pagination summary in the Vercel CLI output; it may be cut short. Refusing to write a partial report.');
   }
   return {events, next, records};
 }

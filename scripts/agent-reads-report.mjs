@@ -241,9 +241,13 @@ function main(argv) {
   const out = args.get('--out') ?? DEFAULT_OUT;
   const lines = readInput(input).split('\n').filter(Boolean);
   const parsed = lines.map(parseEventLine).filter(Boolean);
+  // With either check, reads that are not a published page (/(other): scanner
+  // probes, typos) are dropped from the counts and reported as droppedUnknownPaths.
   const events = buildDir
     ? parsed.filter((event) => pathExistsInBuild(buildDir, event.path))
-    : parsed;
+    : args.has('--trust-route-list')
+      ? parsed.filter((event) => event.path !== OTHER_PATH)
+      : parsed;
   const report = aggregate(
     events,
     new Date().toISOString(),

@@ -123,6 +123,9 @@ check('an over-long path is not logged', publicPath(`/developers/${'a'.repeat(25
 check('a listed docs route is kept', publicPath('/developers/quickstart/'), '/developers/quickstart/');
 check('a listed route without the trailing slash is kept', publicPath('/developers/quickstart'), '/developers/quickstart');
 check('a listed route as a Markdown export is kept', publicPath('/developers/quickstart/index.md'), '/developers/quickstart/index.md');
+check('a flat Markdown export is kept', publicPath('/developers/quickstart.md'), '/developers/quickstart.md');
+check('a stacked index spelling is not a published page', publicPath('/developers/quickstart/index.html/index.md'), OTHER_PATH);
+check('a stacked extension is not a published page', publicPath('/developers/quickstart.md.md'), OTHER_PATH);
 check('a localized docs route is kept', publicPath('/ko/concepts/glossary/index.md'), '/ko/concepts/glossary/index.md');
 check('the cheatsheet is kept', publicPath('/cheatsheet.md'), '/cheatsheet.md');
 check('a localized home page is kept', publicPath('/es/'), '/es/');
@@ -197,6 +200,13 @@ const run = spawnSync(process.execPath, [
 ], {encoding: 'utf8'});
 check('missing build directory exits with an error', run.status, 2);
 check('missing build directory writes no report', fs.existsSync(outFile), false);
+const otherLog = path.join(tmp, 'other.jsonl');
+fs.writeFileSync(otherLog, `${good}\n${JSON.stringify({...JSON.parse(good), path: OTHER_PATH})}\n`);
+const trustOut = path.join(tmp, 'trust.json');
+spawnSync(process.execPath, [path.join(__dirname, 'agent-reads-report.mjs'), '--in', otherLog, '--out', trustOut, '--trust-route-list'], {encoding: 'utf8'});
+const trustReport = JSON.parse(fs.readFileSync(trustOut, 'utf8'));
+check('route-list mode drops /(other) reads from the counts', [trustReport.totals.reads, trustReport.droppedUnknownPaths], [1, 1]);
+fs.rmSync(trustOut);
 const emptyBuild = path.join(tmp, 'empty-build');
 fs.mkdirSync(emptyBuild);
 check('an empty folder is not a docs build', isDocsBuild(emptyBuild), false);
@@ -241,6 +251,10 @@ check('extracted events feed the report', parseEventLine(JSON.stringify(extracte
 check('CLI output drops request metadata', JSON.stringify(extracted.events).includes('192.0.2.1'), false);
 check('CLI cursor is followed when there is more', extracted.next, 'cursor-2');
 check('CLI log records are counted', extracted.records, 2);
+check('output with no summary line is refused', throws(() => extractEvents(cliPage.split('\n')[0])), true);
+check('more pages without a cursor is refused',
+  throws(() => extractEvents(JSON.stringify({type: 'summary', pagination: {hasMore: true}}))),
+  true);
 check('the last page has no cursor',
   extractEvents(JSON.stringify({type: 'summary', pagination: {hasMore: false, next: 'x'}})).next,
   null);

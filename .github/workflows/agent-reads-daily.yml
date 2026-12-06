@@ -25,6 +25,8 @@ on:
 
 permissions:
   contents: read
+  # Read this run's creation time, so a re-run collects the same window.
+  actions: read
 
 concurrency:
   group: agent-reads-collection
@@ -48,17 +50,25 @@ jobs:
       - name: Install Vercel CLI
         run: npm install --global --ignore-scripts vercel@65.12.0
 
+      # The default block comes from when this run was created, not from the
+      # clock now, so "Re-run" after a failure fetches the same 12 hours.
+      # A missed block can be collected by hand within Vercel's 1-day
+      # retention: Run workflow with since and until set.
       - name: Work out the window
         id: window
         env:
           INPUT_SINCE: ${{ inputs.since }}
           INPUT_UNTIL: ${{ inputs.until }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          export RUN_CREATED_AT="$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}" --jq .created_at)"
           node -e "
             const block = 12 * 60 * 60 * 1000;
+            const created = Date.parse(process.env.RUN_CREATED_AT);
+            if (Number.isNaN(created)) { console.error('Could not read the run creation time'); process.exit(1); }
             const end = process.env.INPUT_UNTIL
               ? new Date(process.env.INPUT_UNTIL)
-              : new Date(Math.floor(Date.now() / block) * block);
+              : new Date(Math.floor(created / block) * block);
             const start = process.env.INPUT_SINCE
               ? new Date(process.env.INPUT_SINCE)
               : new Date(end.getTime() - block);
