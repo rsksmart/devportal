@@ -87,6 +87,7 @@ jobs:
           "
 
       - name: Fetch agent reads from Vercel
+        id: fetch
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_SCOPE: iov-labs-mkt
@@ -113,7 +114,10 @@ jobs:
             --out 'agent-reads/agent-reads-${{ steps.window.outputs.tag }}.json' \
             --sitemap "$RUNNER_TEMP/sitemap.xml"
 
+      # Runs even when the sitemap download or the report fails, so events
+      # already pulled from Vercel are kept (logs there last only 1 day).
       - name: Upload events and report
+        if: always() && steps.fetch.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: agent-reads-${{ steps.window.outputs.tag }}

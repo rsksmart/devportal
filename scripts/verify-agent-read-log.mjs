@@ -136,6 +136,7 @@ check('a localized home page export is kept with its locale',
   {evt: 'agent_read', v: 1, day: '2026-11-17', path: '/ja/index.md', format: 'md', locale: 'ja', family: 'unknown', kind: 'unclassified'});
 check('a locale-like prefix is not a locale', publicPath('/espanol/concepts/'), OTHER_PATH);
 check('a section root written as index/index.md is kept', publicPath('/developers/index/index.md'), '/developers/index/index.md');
+check('index/index.md on an ordinary page is not a published page', publicPath('/developers/quickstart/index/index.md'), OTHER_PATH);
 check('the route list is not empty', PUBLIC_ROUTES.size > 100, true);
 
 check('POST is never logged',
@@ -255,6 +256,7 @@ check('an unknown flag is rejected', throws(() => parseArgs(['--in', 'logs.jsonl
 check('valid options parse', [...parseArgs(['--in', '-', '--build-dir', 'build']).entries()], [['--in', '-'], ['--build-dir', 'build']]);
 check('the removed --trust-route-list flag is rejected', throws(() => parseArgs(['--in', '-', '--trust-route-list'])), true);
 check('a trailing --sitemap without a value is rejected', throws(() => parseArgs(['--in', 'logs.jsonl', '--sitemap'])), true);
+check('a mistyped flag is not taken as a filename', throws(() => parseArgs(['--in', '-', '--out', '--sitmap'])), true);
 check('verified paths publish top paths',
   aggregate(events, '2026-11-17T12:00:00Z', 0, true).days[1].topPaths.length > 0,
   true);

@@ -223,7 +223,8 @@ export function parseArgs(argv) {
     }
     const value = argv[i + 1];
     if (!OPTIONS.has(flag)) throw new Error(`Unknown option ${flag}`);
-    if (value === undefined || value === '' || OPTIONS.has(value) || FLAGS.has(value)) {
+    // A value that looks like a flag (even a mistyped one) is a missing value, not a filename.
+    if (value === undefined || value === '' || value.startsWith('--')) {
       throw new Error(`${flag} needs a value`);
     }
     if (args.has(flag)) throw new Error(`${flag} given twice`);
