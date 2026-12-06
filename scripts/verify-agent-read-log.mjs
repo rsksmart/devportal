@@ -22,6 +22,8 @@ import {
   BUILD_MARKERS,
   aggregate,
   isDocsBuild,
+  isPublishedPage,
+  sitemapRouteKeys,
   parseArgs,
   parseEventLine,
   pathExistsInBuild,
@@ -202,11 +204,34 @@ check('missing build directory exits with an error', run.status, 2);
 check('missing build directory writes no report', fs.existsSync(outFile), false);
 const otherLog = path.join(tmp, 'other.jsonl');
 fs.writeFileSync(otherLog, `${good}\n${JSON.stringify({...JSON.parse(good), path: OTHER_PATH})}\n`);
-const trustOut = path.join(tmp, 'trust.json');
-spawnSync(process.execPath, [path.join(__dirname, 'agent-reads-report.mjs'), '--in', otherLog, '--out', trustOut, '--trust-route-list'], {encoding: 'utf8'});
-const trustReport = JSON.parse(fs.readFileSync(trustOut, 'utf8'));
-check('route-list mode drops /(other) reads from the counts', [trustReport.totals.reads, trustReport.droppedUnknownPaths], [1, 1]);
-fs.rmSync(trustOut);
+// Sitemap check: only pages the live sitemap lists are counted and published
+const sitemapRoutes = ['/', '/developers/quickstart/', '/es/concepts/glossary/']
+  .concat(Array.from({length: 60}, (_, n) => `/resources/page-${n}/`));
+const sitemapXml = `<?xml version="1.0"?><urlset>${sitemapRoutes.map((r) => `<url><loc>https://dev.rootstock.io${r}</loc></url>`).join('')}</urlset>`;
+const sitemapKeys = sitemapRouteKeys(sitemapXml);
+check('sitemap keys drop the locale and trailing slash', sitemapKeys.has('/concepts/glossary') && sitemapKeys.has('/developers/quickstart'), true);
+check('a listed page is published', isPublishedPage(sitemapKeys, '/developers/quickstart/index.md'), true);
+check('a page removed from the site is not published', isPublishedPage(sitemapKeys, '/dev-tools/cross-chain-bridges/powpeg/'), false);
+check('/(other) is never published', isPublishedPage(sitemapKeys, OTHER_PATH), false);
+check('entry files count without a sitemap entry', isPublishedPage(sitemapKeys, '/llms.txt'), true);
+const sitemapFile = path.join(tmp, 'sitemap.xml');
+fs.writeFileSync(sitemapFile, sitemapXml);
+const sitemapLog = path.join(tmp, 'sitemap-log.jsonl');
+fs.writeFileSync(sitemapLog, [
+  good,
+  JSON.stringify({...JSON.parse(good), path: OTHER_PATH}),
+  JSON.stringify({...JSON.parse(good), path: '/developers/quickstart/', format: 'html'}),
+  JSON.stringify({...JSON.parse(good), path: '/developers/rpc-api/rootstock/methods/', format: 'html'}),
+].join('\n') + '\n');
+const sitemapOut = path.join(tmp, 'sitemap-out.json');
+spawnSync(process.execPath, [path.join(__dirname, 'agent-reads-report.mjs'), '--in', sitemapLog, '--out', sitemapOut, '--sitemap', sitemapFile], {encoding: 'utf8'});
+const sitemapReport = JSON.parse(fs.readFileSync(sitemapOut, 'utf8'));
+check('sitemap mode counts only live pages', [sitemapReport.totals.reads, sitemapReport.droppedUnknownPaths, sitemapReport.pathsVerified], [2, 2, true]);
+fs.rmSync(sitemapOut);
+const tinySitemap = path.join(tmp, 'tiny-sitemap.xml');
+fs.writeFileSync(tinySitemap, '<html>Service unavailable</html>');
+const tinyRun = spawnSync(process.execPath, [path.join(__dirname, 'agent-reads-report.mjs'), '--in', sitemapLog, '--out', sitemapOut, '--sitemap', tinySitemap], {encoding: 'utf8'});
+check('an error page instead of a sitemap stops the report', [tinyRun.status, fs.existsSync(sitemapOut)], [2, false]);
 const emptyBuild = path.join(tmp, 'empty-build');
 fs.mkdirSync(emptyBuild);
 check('an empty folder is not a docs build', isDocsBuild(emptyBuild), false);
@@ -228,11 +253,9 @@ check('a trailing --out without a value is rejected', throws(() => parseArgs(['-
 check('a flag followed by another flag is rejected', throws(() => parseArgs(['--build-dir', '--in', 'logs.jsonl'])), true);
 check('an unknown flag is rejected', throws(() => parseArgs(['--in', 'logs.jsonl', '--outt', 'x.json'])), true);
 check('valid options parse', [...parseArgs(['--in', '-', '--build-dir', 'build']).entries()], [['--in', '-'], ['--build-dir', 'build']]);
-check('the route-list flag needs no value',
-  [...parseArgs(['--in', '-', '--trust-route-list', '--out', 'x.json']).entries()],
-  [['--in', '-'], ['--trust-route-list', true], ['--out', 'x.json']]);
-check('a value cannot be a bare flag', throws(() => parseArgs(['--out', '--trust-route-list'])), true);
-check('route-list verification publishes top paths',
+check('the removed --trust-route-list flag is rejected', throws(() => parseArgs(['--in', '-', '--trust-route-list'])), true);
+check('a trailing --sitemap without a value is rejected', throws(() => parseArgs(['--in', 'logs.jsonl', '--sitemap'])), true);
+check('verified paths publish top paths',
   aggregate(events, '2026-11-17T12:00:00Z', 0, true).days[1].topPaths.length > 0,
   true);
 

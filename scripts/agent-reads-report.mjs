@@ -16,21 +16,24 @@
  * With --build-dir, reads of paths that do not exist in that build (scanner
  * probes, typos, removed pages) are dropped and counted separately, and
  * topPaths is filled in. Without it, topPaths stays empty because unverified
- * paths are not published. The build directory must be a complete docs build
+ * paths are not published. --sitemap does the same check against a site's
+ * sitemap.xml (the scheduled workflow downloads the live one), so reads of
+ * pages that are no longer published are dropped even when the committed
+ * route list is stale. The build directory must be a complete docs build
  * (index.html, index.md, llms.txt and sitemap.xml at its root), so a missing,
  * empty or partial folder, including a yarn check-links build without the
  * Markdown exports, cannot be mistaken for zero traffic. A flag without a value
  * is an error rather than falling back to a default.
  *
  * Usage:
- *   node scripts/agent-reads-report.mjs --in vercel-logs.jsonl [--out artifacts/agent-reads.json] [--build-dir build]
+ *   node scripts/agent-reads-report.mjs --in vercel-logs.jsonl [--out artifacts/agent-reads.json] [--build-dir build | --sitemap sitemap.xml]
  *   cat vercel-logs.jsonl | node scripts/agent-reads-report.mjs --in -
  */
 
 import fs from 'fs';
 import path from 'path';
 import {fileURLToPath} from 'url';
-import {FAMILIES, FORMATS, KINDS, OTHER_PATH, publicPath} from '../lib/agent-read-log.js';
+import {ENTRY_FILES, FAMILIES, FORMATS, KINDS, OTHER_PATH, publicPath, routeKey} from '../lib/agent-read-log.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_OUT = path.join(__dirname, '..', 'artifacts', 'agent-reads.json');
@@ -177,14 +180,35 @@ export function isDocsBuild(dir) {
   return BUILD_MARKERS.every((file) => fs.existsSync(path.join(dir, file)));
 }
 
-const OPTIONS = new Set(['--in', '--out', '--build-dir']);
+/** A real docs sitemap lists hundreds of pages; fewer means an error page or a truncated file. */
+const MIN_SITEMAP_ROUTES = 50;
 
-/**
- * Flags without a value. --trust-route-list publishes topPaths without a build:
- * every logged path already passed the committed route list (publicPath), and
- * OTHER_PATH is never published, so a build check adds nothing for new logs.
- */
-const FLAGS = new Set(['--trust-route-list']);
+/** Locale-free route keys for every <loc> in a sitemap.xml. */
+export function sitemapRouteKeys(xml) {
+  const keys = new Set();
+  for (const match of String(xml).matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)) {
+    let pathname;
+    try {
+      pathname = new URL(match[1]).pathname;
+    } catch {
+      continue;
+    }
+    keys.add(routeKey(pathname));
+  }
+  return keys;
+}
+
+/** True when a logged path is an entry file or a page the sitemap lists. */
+export function isPublishedPage(sitemapKeys, pagePath) {
+  if (pagePath === OTHER_PATH) return false;
+  if (ENTRY_FILES.has(pagePath)) return true;
+  return sitemapKeys.has(routeKey(pagePath));
+}
+
+const OPTIONS = new Set(['--in', '--out', '--build-dir', '--sitemap']);
+
+/** Flags without a value (none today; parseArgs supports them). */
+const FLAGS = new Set();
 
 /** Parses --flag value pairs and bare flags. Throws on an unknown flag, a missing value or a repeat. */
 export function parseArgs(argv) {
@@ -214,7 +238,7 @@ function readInput(source) {
 
 function main(argv) {
   const usage =
-    'Usage: node scripts/agent-reads-report.mjs --in <log.jsonl|-> [--out <file>] [--build-dir <dir> | --trust-route-list]';
+    'Usage: node scripts/agent-reads-report.mjs --in <log.jsonl|-> [--out <file>] [--build-dir <dir> | --sitemap <sitemap.xml>]';
   let args;
   try {
     args = parseArgs(argv);
@@ -228,9 +252,25 @@ function main(argv) {
     process.exit(2);
   }
   const buildDir = args.get('--build-dir');
-  if (buildDir !== undefined && args.has('--trust-route-list')) {
-    console.error(`Use --build-dir or --trust-route-list, not both.\n${usage}`);
+  const sitemapFile = args.get('--sitemap');
+  if (buildDir !== undefined && sitemapFile !== undefined) {
+    console.error(`Use --build-dir or --sitemap, not both.\n${usage}`);
     process.exit(2);
+  }
+  let sitemapKeys = null;
+  if (sitemapFile !== undefined) {
+    try {
+      sitemapKeys = sitemapRouteKeys(fs.readFileSync(sitemapFile, 'utf8'));
+    } catch (err) {
+      console.error(`--sitemap ${sitemapFile} could not be read: ${err.message}`);
+      process.exit(2);
+    }
+    if (sitemapKeys.size < MIN_SITEMAP_ROUTES) {
+      console.error(
+        `--sitemap ${sitemapFile} lists ${sitemapKeys.size} pages, fewer than ${MIN_SITEMAP_ROUTES}. It is not a complete docs sitemap.`,
+      );
+      process.exit(2);
+    }
   }
   if (buildDir !== undefined && !isDocsBuild(buildDir)) {
     console.error(
@@ -241,18 +281,18 @@ function main(argv) {
   const out = args.get('--out') ?? DEFAULT_OUT;
   const lines = readInput(input).split('\n').filter(Boolean);
   const parsed = lines.map(parseEventLine).filter(Boolean);
-  // With either check, reads that are not a published page (/(other): scanner
-  // probes, typos) are dropped from the counts and reported as droppedUnknownPaths.
+  // With either check, reads that are not a published page (/(other), probes,
+  // removed pages) are dropped from the counts and reported as droppedUnknownPaths.
   const events = buildDir
     ? parsed.filter((event) => pathExistsInBuild(buildDir, event.path))
-    : args.has('--trust-route-list')
-      ? parsed.filter((event) => event.path !== OTHER_PATH)
+    : sitemapKeys
+      ? parsed.filter((event) => isPublishedPage(sitemapKeys, event.path))
       : parsed;
   const report = aggregate(
     events,
     new Date().toISOString(),
     parsed.length - events.length,
-    Boolean(buildDir) || args.get('--trust-route-list') === true,
+    Boolean(buildDir) || Boolean(sitemapKeys),
   );
   fs.mkdirSync(path.dirname(out), {recursive: true});
   fs.writeFileSync(out, `${JSON.stringify(report, null, 2)}\n`);

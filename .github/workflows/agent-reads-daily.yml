@@ -6,7 +6,9 @@ name: Agent Reads Collection
 #
 # Each run uploads clean events (schema fields only, no raw Vercel records) and
 # a report for its block. A day or week is any set of event files run through:
-#   cat events-*.jsonl | node scripts/agent-reads-report.mjs --in - --trust-route-list
+#   cat events-*.jsonl | node scripts/agent-reads-report.mjs --in - --sitemap sitemap.xml
+# The report counts a read only if the page is in the live site's sitemap.xml,
+# so a stale lib/public-routes.js cannot publish pages that no longer exist.
 #
 # Needs the VERCEL_TOKEN repository secret (a Vercel token scoped to the
 # iov-labs-mkt team). Proof of concept: see PR #595.
@@ -99,12 +101,17 @@ jobs:
             --until '${{ steps.window.outputs.until }}' \
             --out 'agent-reads/events-${{ steps.window.outputs.tag }}.jsonl'
 
+      - name: Download the live sitemap
+        run: |
+          curl -fsS --max-time 30 --retry 2 \
+            https://dev.rootstock.io/sitemap.xml -o "$RUNNER_TEMP/sitemap.xml"
+
       - name: Build block report
         run: |
           node scripts/agent-reads-report.mjs \
             --in 'agent-reads/events-${{ steps.window.outputs.tag }}.jsonl' \
             --out 'agent-reads/agent-reads-${{ steps.window.outputs.tag }}.json' \
-            --trust-route-list
+            --sitemap "$RUNNER_TEMP/sitemap.xml"
 
       - name: Upload events and report
         uses: actions/upload-artifact@v4
