@@ -37,24 +37,14 @@ description: スマートコントラクト開発ツールと言語のキュレ�
     {label: 'アテステーション', value: 'attest'},
   ]}>
 <FilterItem
-    value="bridge, exchange"
-    title="PowPeg アプリ"
-    subtitle="ブリッジ"
-    color="orange"
-    linkHref="/resources/guides/powpeg-app/"
-    target="_blank"
-    linkTitle="ドキュメント"
-    description="PowPegアプリを使ってBitcoinとRootstockをブリッジします。"
-/>
-<FilterItem
-    value="bridge, cc"
+    value="bridge, exchange, cc"
     title="Atlas Bridge"
     subtitle="ブリッジ"
     color="orange"
     linkHref="/resources/guides/atlas/"
     target="_blank"
     linkTitle="ドキュメント"
-    description="Atlas Bridgeでプロバイダーを比較し、Rootstockと他のネットワーク間で対応資産を移動します。"
+    description="Atlas BridgeでPowPegを通じてBTCをペグイン・ペグアウトし、プロバイダーを比較して、Rootstockと他のネットワーク間で対応資産を移動します。"
 />
 <FilterItem
     value="dev-environment, sc, platform-infra"
@@ -109,15 +99,6 @@ description: スマートコントラクト開発ツールと言語のキュレ�
     linkHref="/developers/rpc-api/rootstock/"
     linkTitle="最初のAPIコールを実行"
     description="Rootstock RPC APIは、開発者がJSON-RPCメソッドを介してRootstockノードとやり取りできる直感的なWebインターフェースを提供します。"
-/>
-<FilterItem
-    value="rpc"
-    title="Alchemy"
-    subtitle="JSON RPC"
-    color="orange"
-    linkHref="/developers/rpc-api/alchemy/"
-    linkTitle="最初のAPIコールを実行"
-    description="強力なAPI、SDK、ツールでWeb3アプリを簡単に構築・スケールできます。"
 />
 <FilterItem
     value="rpc, smart contracts"

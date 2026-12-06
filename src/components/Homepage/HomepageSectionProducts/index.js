@@ -26,8 +26,8 @@ const data = {
           href: '/developers/integrate/flyover/',
         },
         {
-          title: <Translate>PowPeg App</Translate>,
-          href: 'https://powpeg.rootstock.io',
+          title: <Translate>Atlas Bridge app</Translate>,
+          href: 'https://atlas.rootstock.io',
           target: '_blank',
         },
       ],
@@ -62,12 +62,9 @@ const data = {
           target: '_blank',
         },
         {
-          title: <Translate>First RPC call</Translate>,
-          href: '/developers/rpc-api/rootstock/setup/',
-        },
-        {
-          title: <Translate>RPC methods reference</Translate>,
-          href: '/developers/rpc-api/rootstock/methods/',
+          title: <Translate>RPC Service docs</Translate>,
+          href: 'https://rpc.rootstock.io/doc',
+          target: '_blank',
         },
       ],
     },

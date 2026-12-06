@@ -38,24 +38,14 @@ This page catalogs developer tools and infrastructure for Rootstock. Use the fil
     {label: 'Attestations', value: 'attest'},
   ]}>
 <FilterItem
-    value="bridge, exchange"
-    title="PowPeg App"
-    subtitle="bridges"
-    color="orange"
-    linkHref="/resources/guides/powpeg-app/"
-    target="_blank"
-    linkTitle="Documentation"
-    description="Bridge Bitcoin and Rootstock using the PowPeg App."
-  />
-<FilterItem
-    value="bridge, cc"
+    value="bridge, exchange, cc"
     title="Atlas Bridge"
     subtitle="bridges"
     color="orange"
     linkHref="/resources/guides/atlas/"
     target="_blank"
     linkTitle="Documentation"
-    description="Use Atlas Bridge to compare providers and move supported assets between Rootstock and other networks."
+    description="Use Atlas Bridge to peg BTC in and out through the PowPeg, compare providers, and move supported assets between Rootstock and other networks."
   />
 <FilterItem
     value="dev-tools, sc, deploy"
@@ -122,21 +112,12 @@ This page catalogs developer tools and infrastructure for Rootstock. Use the fil
   />
 <FilterItem
     value="rpc"
-    title="RPC API"
+    title="RPC Service"
     subtitle="json rpc"
     color="orange"
-    linkHref="/developers/rpc-api/rootstock/"
+    linkHref="https://rpc.rootstock.io/doc"
     linkTitle="Make First API Call"
-    description="The Rootstock RPC API provides a seamless and intuitive web interface for developers to interact with Rootstock nodes via JSON-RPC methods."
-  />
-<FilterItem
-    value="rpc"
-    title="Alchemy"
-    subtitle="json rpc"
-    color="orange"
-    linkHref="/developers/rpc-api/alchemy/"
-    linkTitle="Make First API Call"
-    description="Powerful APIs, SDKs, and tools to build and scale your web3 app with ease."
+    description="The Rootstock RPC Service provides a seamless and intuitive web interface for developers to interact with Rootstock nodes via JSON-RPC methods."
   />
 <FilterItem
     value="rpc, smart contracts"
@@ -164,6 +145,24 @@ This page catalogs developer tools and infrastructure for Rootstock. Use the fil
     linkHref="/dev-tools/node-rpc/nownodes/"
     linkTitle="Make First API Call"
     description="NOWNodes is a blockchain-as-a-service enterprise solution that lets users get access to full Nodes and blockbook Explorers via an API."
+  />
+<FilterItem
+    value="rpc"
+    title="Tatum"
+    subtitle="json rpc"
+    color="orange"
+    linkHref="/dev-tools/node-rpc/tatum/"
+    linkTitle="Make First API Call"
+    description="Tatum runs Rootstock Mainnet and Testnet JSON-RPC endpoints that answer without an API key at 5 requests per minute, for development and testing."
+  />
+<FilterItem
+    value="rpc, smart contracts"
+    title="node101"
+    subtitle="json rpc"
+    color="orange"
+    linkHref="/dev-tools/node-rpc/node101/"
+    linkTitle="Request RPC access"
+    description="Paid Rootstock JSON-RPC and WebSocket access, managed dedicated nodes, and testnet and archive services on request."
   />
 <FilterItem
     value="wallet, sc"

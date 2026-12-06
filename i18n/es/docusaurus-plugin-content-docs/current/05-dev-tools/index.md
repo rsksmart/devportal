@@ -36,24 +36,14 @@ values={[
 {label: 'Oráculos', value: 'oracles'},
 ]}>
 <FilterItem
-value="bridge, exchange"
-title="Aplicación PowPeg"
-subtitle="bridges"
-color="orange"
-linkHref="/resources/guides/powpeg-app/"
-target="_blank"
-linkTitle="Documentación"
-description="Conecte Bitcoin y Rootstock usando la app 2 Way Peg."
-/>
-<FilterItem
-value="bridge, cc"
+value="bridge, exchange, cc"
 title="Atlas Bridge"
 subtitle="bridges"
 color="orange"
 linkHref="/resources/guides/atlas/"
 target="_blank"
 linkTitle="Documentación"
-description="Use Atlas Bridge para comparar proveedores y mover activos admitidos entre Rootstock y otras redes."
+description="Use Atlas Bridge para hacer peg-in y peg-out de BTC a través del PowPeg, comparar proveedores y mover activos admitidos entre Rootstock y otras redes."
 />
 <FilterItem
 value="dev-environment, sc, platform-infra"
@@ -99,15 +89,6 @@ color="orange"
 linkHref="/developers/rpc-api/rootstock/"
 linkTitle="Haga su primera llamada de API"
 description="La API RPC de Rootstock facilita una interfaz web fluida e intuitiva para que los desarrolladores interactúen con los nodos Rootstock mediante métodos JSON-RPC."
-/>
-<FilterItem
-value="rpc"
-title="Alchemy"
-subtitle="json rpc"
-color="orange"
-linkHref="/developers/rpc-api/alchemy/"
-linkTitle="Haga su primera llamada de API"
-description="Potentes API, kits de desarrollo de software y herramientas para crear y escalar su aplicación web3 con facilidad."
 />
 <FilterItem
 value="rpc, smart contracts"
