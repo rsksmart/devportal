@@ -83,14 +83,17 @@ Electrum asks for the **account-level** path (`m/44'/60'/0'`), then browses the 
 
 ### Peg-outs made with the PowPeg App {#legacy-pegout-paths}
 
-The retired PowPeg App used different derivation paths when you connected a Ledger or Trezor directly to it. If you made your peg-out that way, use this account-level path in Step 8 instead of `m/44'/60'/0'`:
+The retired PowPeg App used different derivation paths when you connected a Ledger or Trezor directly to it. If you made your peg-out that way, use the account-level path for your device in Step 8 instead of `m/44'/60'/0'`:
 
-```text
-Mainnet: m/44'/137'/0'
-Testnet: m/44'/37310'/0'
-```
+| Device | Mainnet peg-out | Testnet peg-out |
+|---|---|---|
+| Ledger | `m/44'/137'/0'` | `m/44'/37310'/0'` |
+| Trezor, peg-out on or before July 4, 2023 | `m/44'/137'/0'` | `m/44'/37310'/0'` |
+| Trezor, peg-out after July 4, 2023 | `m/44'/37310'/0'` | `m/44'/37310'/0'` |
 
-The PowPeg App showed the full path of the account you selected, such as `m/44'/137'/0'/0/0`. Compare the addresses in Electrum with the destination Bitcoin address of your peg-out to find the one that received your BTC.
+From July 2023, the PowPeg App used the Testnet path for Trezor on every network, Mainnet included. If you don't remember when you made a Trezor peg-out, try `m/44'/37310'/0'` first. If your destination address doesn't appear, create a second Electrum wallet with `m/44'/137'/0'`.
+
+To find the destination Bitcoin address, check your peg-out on the [PowPeg App transaction status page](https://powpeg.rootstock.io/). Compare the addresses in Electrum with it to find the one that received your BTC.
 
 If you connected your hardware wallet through MetaMask instead, these paths don't apply. Your peg-out used the account you added to MetaMask, so use the account-level part of the HD path you chose there. For the BIP44 standard path, that's the `m/44'/60'/0'` path in Step 8.
 
