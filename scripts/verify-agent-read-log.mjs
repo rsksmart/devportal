@@ -28,7 +28,7 @@ import {
   parseEventLine,
   pathExistsInBuild,
 } from './agent-reads-report.mjs';
-import {extractEvents} from './fetch-agent-reads.mjs';
+import {extractEvents, readToken} from './fetch-agent-reads.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -276,6 +276,12 @@ check('extracted events feed the report', parseEventLine(JSON.stringify(extracte
 check('CLI output drops request metadata', JSON.stringify(extracted.events).includes('192.0.2.1'), false);
 check('CLI cursor is followed when there is more', extracted.next, 'cursor-2');
 check('CLI log records are counted', extracted.records, 2);
+check('token with a trailing line break is trimmed', readToken('tok_abc\n'), 'tok_abc');
+check('token with surrounding spaces is trimmed', readToken('  tok_abc \r\n'), 'tok_abc');
+check('empty token is refused', throws(() => readToken('  \n')), true);
+check('missing token is refused', throws(() => readToken(undefined)), true);
+check('token with inner whitespace is refused', throws(() => readToken('tok a')), true);
+check('token value is not echoed in the error', (() => { try { readToken('secret value'); } catch (e) { return e.message.includes('secret'); } return true; })(), false);
 check('output with no summary line is refused', throws(() => extractEvents(cliPage.split('\n')[0])), true);
 check('more pages without a cursor is refused',
   throws(() => extractEvents(JSON.stringify({type: 'summary', pagination: {hasMore: true}}))),

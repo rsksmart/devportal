@@ -94,6 +94,18 @@ function runCli(bin, args) {
   return result.stdout;
 }
 
+/**
+ * Secrets pasted into a CI settings page often pick up a trailing line break,
+ * which the Vercel CLI rejects. Trim the ends, then refuse anything that still
+ * has whitespace inside. The token value is never included in an error.
+ */
+export function readToken(raw) {
+  const token = (raw ?? '').trim();
+  if (!token) throw new Error('VERCEL_TOKEN is not set');
+  if (/\s/.test(token)) throw new Error('VERCEL_TOKEN contains whitespace; paste the token again');
+  return token;
+}
+
 function main(argv) {
   const args = new Map();
   for (let i = 0; i < argv.length; i += 2) args.set(argv[i], argv[i + 1]);
@@ -101,8 +113,7 @@ function main(argv) {
   const until = isoArg(args.get('--until'), '--until');
   const out = args.get('--out');
   if (!out || out.startsWith('--')) throw new Error('--out <events.jsonl> is required');
-  const token = process.env.VERCEL_TOKEN;
-  if (!token) throw new Error('VERCEL_TOKEN is not set');
+  const token = readToken(process.env.VERCEL_TOKEN);
   const bin = process.env.VERCEL_BIN || 'vercel';
   const scope = process.env.VERCEL_SCOPE || 'iov-labs-mkt';
   const project = process.env.VERCEL_PROJECT || 'devportal-rootstock';
