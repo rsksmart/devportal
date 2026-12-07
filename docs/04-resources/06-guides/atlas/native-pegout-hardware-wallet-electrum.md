@@ -91,9 +91,11 @@ The retired PowPeg App used different derivation paths when you connected a Ledg
 | Trezor, peg-out on or before July 4, 2023 | `m/44'/137'/0'` | `m/44'/37310'/0'` |
 | Trezor, peg-out after July 4, 2023 | `m/44'/37310'/0'` | `m/44'/37310'/0'` |
 
-From July 2023, the PowPeg App used the Testnet path for Trezor on every network, Mainnet included. If you don't remember when you made a Trezor peg-out, try `m/44'/37310'/0'` first. If your destination address doesn't appear, create a second Electrum wallet with `m/44'/137'/0'`.
+From July 2023, the PowPeg App used the Testnet path for Trezor on every network, Mainnet included. The change shipped in an app release dated July 4, 2023, so a Mainnet peg-out from around that date could use either path. On Testnet, Trezor always used `m/44'/37310'/0'`.
 
-To find the destination Bitcoin address, check your peg-out on the [PowPeg App transaction status page](https://powpeg.rootstock.io/). Compare the addresses in Electrum with it to find the one that received your BTC.
+If you made a Trezor peg-out on Mainnet and aren't sure which path applies, try `m/44'/37310'/0'` first. If your destination address doesn't appear, create a second Electrum wallet with `m/44'/137'/0'`.
+
+To find the destination Bitcoin address, enter your peg-out transaction hash on the [PowPeg App transaction status page](https://powpeg.rootstock.io/status). Compare the addresses in Electrum with it to find the one that received your BTC. If the status page isn't available, ask for help through the [Atlas support channels](/resources/guides/atlas/#where-to-get-help) and include your Rootstock transaction hash.
 
 If you connected your hardware wallet through MetaMask instead, these paths don't apply. Your peg-out used the account you added to MetaMask, so use the account-level part of the HD path you chose there. For the BIP44 standard path, that's the `m/44'/60'/0'` path in Step 8.
 
@@ -117,8 +119,8 @@ Enter the same passphrase you used on the device when you signed the native pego
 
 Your BTC may have arrived even when Electrum shows a zero balance. Work through these checks in order:
 
-1. Confirm the transaction on a bitcoin block explorer using the destination Bitcoin address from Atlas' transaction status.
-2. Confirm the custom derivation path in Electrum is `m/44'/60'/0'` (see Step 8 preceding). For a peg-out made with a hardware wallet connected directly to the PowPeg App, use the path in [Peg-outs made with the PowPeg App](#legacy-pegout-paths).
+1. Confirm the transaction on a bitcoin block explorer using the destination Bitcoin address from Atlas' transaction status. For a peg-out made in the PowPeg App, get the address from the [PowPeg App transaction status page](https://powpeg.rootstock.io/status).
+2. Confirm the custom derivation path in Electrum is `m/44'/60'/0'` (see Step 8 preceding). If you added your hardware wallet to MetaMask, use the account-level part of the HD path you chose there instead. For a peg-out made in the PowPeg App, use the path in [Peg-outs made with the PowPeg App](#legacy-pegout-paths).
 3. If you don't use a BIP39 passphrase on your device, leave the Electrum passphrase fields empty.
 4. If you use a passphrase on your device, enter the same value in Electrum.
 5. If the balance is still wrong, delete the Electrum wallet file and repeat the steps in this section with the correct passphrase and path.
