@@ -118,7 +118,14 @@ function getAddressInfo(address) {
   let network = NETWORK_BY_PREFIX[prefix.toLowerCase()];
 
   if (network && isValidAddress(address, network)) {
-    return { network, type: ADDRESS_TYPES.BECH32 };
+    // Witness version 0 with a 20-byte program is P2WPKH; with a 32-byte program it's P2WSH.
+    const decoded = decode(PREFIX_BY_NETWORK[network], address.toLowerCase());
+    return {
+      network,
+      type: ADDRESS_TYPES.BECH32,
+      witnessVersion: decoded.version,
+      programLength: decoded.program.length,
+    };
   }
   return null;
 }

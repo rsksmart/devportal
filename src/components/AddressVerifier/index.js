@@ -29,20 +29,33 @@ export default function AddressVerifier () {
     useEffect(() => {
       const displayAddress = `<code>${address}</code>`
       // Check if info is null or if info.type is undefined before attempting to use it.
-      if (!info || !info.type) {
+      // Taproot addresses use a bech32m checksum, which this decoder doesn't accept, so match them by prefix.
+      if ((!info || !info.type) && /^(bc1p|tb1p|bcrt1p)/i.test(address)) {
+        setResultTitle('Not Valid for Peg-in')
+        setResultType('warning')
+        setResult(`The address ${displayAddress} looks like a Taproot (<code>P2TR</code>) address. Taproot addresses can't fund a peg-in.<br/><strong>Do not use</strong> this address for a peg-in. Your BTC may be <strong>lost</strong>.`)
+      } else if (!info || !info.type) {
         setResult(`The address ${displayAddress} is not valid.`)
         setResultType('warning')
         setResultTitle('Not valid')
       } else {
-        let displayAddressType = `<code>${info.type.toUpperCase()}</code>`
+        const isP2wpkh = info.type === ADDRESS_TYPES.BECH32 && info.witnessVersion === 0 && info.programLength === 20
+        const isP2wsh = info.type === ADDRESS_TYPES.BECH32 && info.witnessVersion === 0 && info.programLength === 32
+        let addressTypeLabel = info.type.toUpperCase()
+        if (isP2wpkh) addressTypeLabel = 'P2WPKH'
+        if (isP2wsh) addressTypeLabel = 'P2WSH'
+        let displayAddressType = `<code>${addressTypeLabel}</code>`
         let displayNetwork = `<code>${info.network.charAt(0).toUpperCase()}${info.network.slice(1)}</code>`
         let isCanPegIn = canPegIn(info);
 
         if (isCanPegIn) {
           setResultTitle('Valid for Direct Peg-in')
           setResultType('success')
-          setResult(`The address ${displayAddress} is a valid ${displayAddressType} address, and may be used for a direct peg-in on ${displayNetwork}. Visit <a href="https://atlas.rootstock.io/" target="_blank">Atlas</a> to peg-in or peg-out on Rootstock.`)
-        } else if (info.type === ADDRESS_TYPES.BECH32) {
+          const p2shNote = info.type === ADDRESS_TYPES.P2SH
+            ? '<br/>Only single-signature nested SegWit (<code>P2SH-P2WPKH</code>) addresses can fund a peg-in. A multisig address with the same format can\'t.'
+            : ''
+          setResult(`The address ${displayAddress} is a valid ${displayAddressType} address, and may be used for a direct peg-in on ${displayNetwork}. Visit <a href="https://atlas.rootstock.io/" target="_blank">Atlas</a> to peg-in or peg-out on Rootstock.${p2shNote}`)
+        } else if (isP2wpkh) {
           setResultTitle('Not valid for Legacy Peg-in, use Atlas')
           setResultType('info')
           setResult(`The address ${displayAddress} is a valid ${displayAddressType} address. However, a direct peg-in is not supported for this address type. Visit <a href="https://atlas.rootstock.io/" target="_blank">Atlas</a> to perform a peg-in transaction from this address.`)
