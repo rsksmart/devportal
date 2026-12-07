@@ -3,6 +3,14 @@ import { getAddressInformation, canPegIn } from '/src/_utils/pegin-address-verif
 import Admonition from '@theme/Admonition'
 import { ADDRESS_TYPES } from '/src/_utils/pegin-address-verifier/crypto/constants'
 
+// The address is user input, and the result is rendered as HTML, so escape it first.
+const escapeHtml = (value) => String(value)
+  .replace(/&/g, '&amp;')
+  .replace(/</g, '&lt;')
+  .replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;')
+  .replace(/'/g, '&#39;')
+
 export default function AddressVerifier () {
 
   const [address, setAddress] = useState('')
@@ -27,7 +35,7 @@ export default function AddressVerifier () {
     const [resultTitle, setResultTitle] = useState('')
 
     useEffect(() => {
-      const displayAddress = `<code>${address}</code>`
+      const displayAddress = `<code>${escapeHtml(address)}</code>`
       // Check if info is null or if info.type is undefined before attempting to use it.
       // Taproot addresses use a bech32m checksum, which this decoder doesn't accept, so match them by prefix.
       if ((!info || !info.type) && /^(bc1p|tb1p|bcrt1p)/i.test(address)) {
@@ -83,7 +91,7 @@ export default function AddressVerifier () {
           <button type="reset" className="btn" onClick={clearForm}>Clear</button>
         </div>
       </div>
-      {addressInfo && <AddressInfoResult info={addressInfo}/>}
+      {address && <AddressInfoResult info={addressInfo}/>}
     </form>
   )
 }
