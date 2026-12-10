@@ -88,10 +88,10 @@ The retired PowPeg App used different derivation paths when you connected a Ledg
 | Device | Mainnet peg-out | Testnet peg-out |
 |---|---|---|
 | Ledger | `m/44'/137'/0'` | `m/44'/37310'/0'` |
-| Trezor, peg-out on or before July 4, 2023 | `m/44'/137'/0'` | `m/44'/37310'/0'` |
-| Trezor, peg-out after July 4, 2023 | `m/44'/37310'/0'` | `m/44'/37310'/0'` |
+| Trezor, earlier peg-outs (before mid-2023) | `m/44'/137'/0'` | `m/44'/37310'/0'` |
+| Trezor, peg-outs from mid-2023 | `m/44'/37310'/0'` | `m/44'/37310'/0'` |
 
-From July 2023, the PowPeg App used the Testnet path for Trezor on every network, Mainnet included. The change shipped in an app release dated July 4, 2023, so a Mainnet peg-out from around that date could use either path. On Testnet, Trezor always used `m/44'/37310'/0'`.
+From mid-2023, the PowPeg App used the Testnet path for Trezor on every network, Mainnet included. The change shipped in an app release dated July 4, 2023, but the date it reached Mainnet isn't confirmed, so a Mainnet peg-out from around then could use either path. On Testnet, Trezor always used `m/44'/37310'/0'`.
 
 If you made a Trezor peg-out on Mainnet and aren't sure which path applies, try `m/44'/37310'/0'` first. If your destination address doesn't appear, create a second Electrum wallet with `m/44'/137'/0'`.
 
