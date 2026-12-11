@@ -148,7 +148,7 @@ Before you open a pull request for a new listing, open a [listing request](https
 A listed product must meet all of these criteria:
 
 * **Live product:** The product is in production, with a public website, documentation, terms of service and a support contact. A demo, hackathon entry or prototype doesn't qualify.
-* **Working Rootstock support:** A reviewer can confirm that it works on Rootstock, through a public endpoint, a free tier or a test key that you provide.
+* **Working Rootstock support:** A reviewer can confirm that it works on Rootstock, through a public endpoint, a free tier or a test key that you share privately when a maintainer asks.
   - An RPC provider serves Rootstock Mainnet (chain ID 30), Testnet (chain ID 31) or both. Its endpoint answers `eth_chainId` with the right value, and `eth_blockNumber` returns a block close to the latest one on the explorer for that network: the [Mainnet explorer](https://explorer.rootstock.io/) or the [Testnet explorer](https://explorer.testnet.rootstock.io/).
   - A tool, wallet or app uses Rootstock directly. It has deployed contracts, transactions or a working integration with Rootstock features such as rBTC, the PowPeg, Flyover, RNS or RIF.
 * **Rootstock in its own docs:** The product's own documentation names Rootstock and shows how to use it.
@@ -173,7 +173,7 @@ Using AI tools isn't a reason to decline a listing. A product that doesn't work 
 Include this evidence in the issue and in the pull request:
 
 * The product's website, its documentation and the page that covers Rootstock.
-* For RPC providers, the endpoint and the output of two test calls, `eth_chainId` and `eth_blockNumber`. For `eth_chainId`, a Mainnet endpoint returns `"0x1e"` (30) and a Testnet endpoint returns `"0x1f"` (31).
+* For RPC providers, the endpoint and the output of two test calls, `eth_chainId` and `eth_blockNumber`. For `eth_chainId`, a Mainnet endpoint returns `"0x1e"` (30) and a Testnet endpoint returns `"0x1f"` (31). Issues and pull requests are public, so never post an API key. If the endpoint URL contains a key, replace the key with `YOUR-API-KEY` before you paste the URL or the output.
 
   ```bash
   # Replace the URL with the provider's Rootstock endpoint

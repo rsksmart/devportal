@@ -49,7 +49,7 @@ body:
     id: evidence
     attributes:
       label: Evidence that the product works on Rootstock
-      description: For an RPC provider, paste the endpoint and the output of `eth_chainId` and `eth_blockNumber` calls, and say how a reviewer can test it (public endpoint, free tier or test key). For a tool or app, list contract addresses, transaction hashes or a link to a working Rootstock integration.
+      description: For an RPC provider, paste the endpoint and the output of `eth_chainId` and `eth_blockNumber` calls, and say how a reviewer can test it (public endpoint, free tier or test key). This issue is public, so replace any API key in the URL with `YOUR-API-KEY`. For a tool or app, list contract addresses, transaction hashes or a link to a working Rootstock integration.
     validations:
       required: true
   - type: textarea
