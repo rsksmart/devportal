@@ -165,6 +165,15 @@ This page catalogs developer tools and infrastructure for Rootstock. Use the fil
     description="Paid Rootstock JSON-RPC and WebSocket access, managed dedicated nodes, and testnet and archive services on request."
   />
 <FilterItem
+    value="rpc, smart contracts"
+    title="SolidRPC"
+    subtitle="json rpc"
+    color="orange"
+    linkHref="https://solidrpc.io/docs/chains/rootstock"
+    linkTitle="Read RPC documentation"
+    description="Connect to Rootstock Mainnet or Testnet over HTTPS using an API key."
+  />
+<FilterItem
     value="wallet, sc"
     title="MetaMask"
     subtitle="wallets"
