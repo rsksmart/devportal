@@ -6,6 +6,15 @@
 * **Context:** Describe the issue resolved or the feature added.
 * **Changes:** Summarize the specific updates made to the documentation.
 
+## New Listing
+* Complete this section only if the PR adds or changes a listing of a third-party project, tool or provider, or a tutorial or use case built around one. Otherwise write N/A.
+* See the [listing criteria](https://github.com/rsksmart/devportal/blob/main/CONTRIBUTING_DOCS.md#listing-a-third-party-project-tool-or-provider).
+
+- [ ] **Approved issue:** A maintainer approved the listing request in issue #___.
+- [ ] **Rootstock support:** I included evidence that the product works on Rootstock (test call output, contract addresses or transaction hashes).
+- [ ] **Claims:** Rate limits, pricing and free tiers in the listing link to the product's own pages.
+- [ ] **Disclosure:** I stated my affiliation with the product and whether I used AI tools to write this PR.
+
 ## Screenshots/GIFs
 * Include any relevant visuals to demonstrate changes in layout or components.
 

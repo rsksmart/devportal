@@ -1,0 +1,85 @@
+name: Listing request
+description: Ask to list a third-party project, tool or provider on the DevPortal.
+title: "Listing request: "
+labels: ["listing-request"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open this issue before you open a pull request for a new listing. A maintainer reviews it against the [listing criteria](https://github.com/rsksmart/devportal/blob/main/CONTRIBUTING_DOCS.md#listing-a-third-party-project-tool-or-provider). Open the pull request only after a maintainer approves this issue.
+  - type: input
+    id: product
+    attributes:
+      label: Product name
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - RPC node provider
+        - Developer tool
+        - Wallet
+        - Data and analytics
+        - App or use case
+        - Other
+    validations:
+      required: true
+  - type: checkboxes
+    id: networks
+    attributes:
+      label: Rootstock networks supported
+      options:
+        - label: Mainnet (chain ID 30)
+        - label: Testnet (chain ID 31)
+  - type: input
+    id: website
+    attributes:
+      label: Product website
+    validations:
+      required: true
+  - type: input
+    id: rootstock-docs
+    attributes:
+      label: Link to the product's own documentation for Rootstock
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence that the product works on Rootstock
+      description: For an RPC provider, paste the endpoint and the output of `eth_chainId` and `eth_blockNumber` calls, and say how a reviewer can test it (public endpoint, free tier or test key). This issue is public, so replace any API key in the URL with `YOUR-API-KEY`. For a tool or app, list contract addresses, transaction hashes or a link to a working Rootstock integration.
+    validations:
+      required: true
+  - type: textarea
+    id: claims
+    attributes:
+      label: Sources for limits, pricing and free tiers
+      description: Link the product's own pages for any rate limit, price, free tier or performance figure in the listing. Write "None" if the listing has none.
+    validations:
+      required: true
+  - type: input
+    id: repository
+    attributes:
+      label: Public repository, if any
+  - type: textarea
+    id: disclosure
+    attributes:
+      label: Affiliation and AI use
+      description: State whether you work for or with the product, and whether you used AI tools to write the listing or the pull request.
+    validations:
+      required: true
+  - type: textarea
+    id: entry
+    attributes:
+      label: Proposed listing entry
+      description: The entry you plan to add, in the format the page already uses (a `CardsGridItem`, a `FilterItem` or a table row), with one factual sentence as the description.
+      render: mdx
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: I have read the listing criteria, and the product meets them.
+          required: true
