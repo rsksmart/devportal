@@ -133,6 +133,80 @@ Every piece of content must be humanized. This means:
 
 * Acknowledge uncertainty: If a specific configuration is experimental or has trade-offs, say so clearly. AI rarely admits to technical messiness.
 
+## Listing a Third-Party Project, Tool or Provider
+
+The DevPortal lists third-party RPC providers, developer tools, wallets and apps that help developers build on Rootstock. The docs are open source, but a listing tells developers that a product works on Rootstock. Maintainers only accept listings that meet the criteria in this section.
+
+These criteria also apply to tutorials and use cases built around a third-party product or your own project. They apply to new listings and to changes to existing ones.
+
+### Open an Issue First
+
+Before you open a pull request for a new listing, open a [listing request](https://github.com/rsksmart/devportal/issues/new?template=listing-request.yml). A maintainer reviews it against the criteria below. Open the pull request only after a maintainer approves the issue, and link the issue in the pull request. Maintainers close listing pull requests that have no approved issue. Listing pull requests opened before this rule stay open while their issue is reviewed.
+
+### Eligibility Criteria
+
+A listed product must meet all of these criteria:
+
+* **Live product:** The product is in production, with a public website, documentation, terms of service and a support contact. A demo, hackathon entry or prototype doesn't qualify.
+* **Working Rootstock support:** A reviewer can confirm that it works on Rootstock, through a public endpoint, a free tier or a test key that you provide.
+  - An RPC provider serves Rootstock Mainnet (chain ID 30), Testnet (chain ID 31) or both. Its endpoint answers `eth_chainId` with the right value, and `eth_blockNumber` returns a block close to the latest one on the [Rootstock Explorer](https://explorer.rootstock.io/).
+  - A tool, wallet or app uses Rootstock directly. It has deployed contracts, transactions or a working integration with Rootstock features such as rBTC, the PowPeg, Flyover, RNS or RIF.
+* **Rootstock in its own docs:** The product's own documentation names Rootstock and shows how to use it.
+* **Maintained:** The product or its repository has recent releases or commits, and someone answers questions about it.
+* **Verifiable claims:** Rate limits, free tiers, pricing and performance figures link to the product's own pages. Don't use claims such as "fastest" or "best".
+* **Disclosure:** State whether you work for or with the product. Also state whether you used AI tools to write the listing or the pull request.
+
+### Signs of a Vibe-Coded Project
+
+Maintainers decline projects that show signs of being generated without real engineering or real Rootstock use, such as:
+
+* A repository created recently, with a handful of commits and no tests.
+* A demo or endpoint that doesn't work, or that a reviewer can't test through a public endpoint, a free tier or a test key.
+* A generic EVM guide or app with "Ethereum" replaced by "Rootstock", and no Rootstock deployment.
+* Private keys or API keys written into the code.
+* A README or listing that describes features the product doesn't have.
+
+Using AI tools isn't a reason to decline a listing. A product that doesn't work on Rootstock is.
+
+### Evidence to Include
+
+Include this evidence in the issue and in the pull request:
+
+* The product's website, its documentation and the page that covers Rootstock.
+* For RPC providers, the endpoint and the output of two test calls, `eth_chainId` and `eth_blockNumber`. For `eth_chainId`, a Mainnet endpoint returns `"0x1e"` (30) and a Testnet endpoint returns `"0x1f"` (31).
+
+  ```bash
+  # Replace the URL with the provider's Rootstock endpoint
+  curl -s -X POST -H "Content-Type: application/json" \
+    --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' \
+    https://YOUR-RPC-ENDPOINT
+
+  # Repeat with eth_blockNumber and compare the result with the Rootstock Explorer
+  curl -s -X POST -H "Content-Type: application/json" \
+    --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":2}' \
+    https://YOUR-RPC-ENDPOINT
+  ```
+
+* For tools, apps, tutorials and use cases: contract addresses, transaction hashes or a link to a working Rootstock integration.
+
+### Listing Format
+
+Add one `CardsGridItem` or `FilterItem` entry, in the same format as the other entries on the page. Keep the description to one factual sentence about what the product does on Rootstock. Add a separate page only if a maintainer asks for one.
+
+### How Maintainers Review a Listing
+
+Maintainers check each listing before they merge it:
+
+1. Confirm that the listing request issue was approved.
+2. Run the test calls, or check the contracts and transactions on the [Rootstock Explorer](https://explorer.rootstock.io/).
+3. Open the product's Rootstock documentation and confirm the claims in the listing.
+4. Check the repository's age and activity, where a public repository exists.
+5. Check that the entry matches the page format and passes Vale.
+
+### Keeping Listings Current
+
+Maintainers remove a listing when its links break, its endpoint stops working, or the product no longer supports Rootstock. Maintainers try to contact the product's team before they remove a listing.
+
 ## Important Notes
 
 1. When adding content to the documentation, please adhere to our folder structure. Create a new folder for each piece of content, which will generate a new page. Ensure the folder names follow our numbering style for the left navigation as needed.

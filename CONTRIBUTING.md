@@ -92,6 +92,10 @@ All PRs must include a commit message with the description of the changes made\!
   * ⬇️ :arrow\_down: when downgrading dependencies  
   * 👕 :shirt: when removing linter warnings
 
+### Listing a Third-Party Project, Tool or Provider
+
+To list an RPC provider, developer tool, wallet or app on the DevPortal, open a [listing request](https://github.com/rsksmart/devportal/issues/new?template=listing-request.yml) issue first. Open a pull request only after a maintainer approves it. Listings must meet the [listing criteria](CONTRIBUTING_DOCS.md#listing-a-third-party-project-tool-or-provider), including working Rootstock support that a reviewer can check.
+
 ### Documentation Standards
 
 1. **Follow the Style Guide**: Adhere to our coding standards.
