@@ -149,7 +149,7 @@ A listed product must meet all of these criteria:
 
 * **Live product:** The product is in production, with a public website, documentation, terms of service and a support contact. A demo, hackathon entry or prototype doesn't qualify.
 * **Working Rootstock support:** A reviewer can confirm that it works on Rootstock, through a public endpoint, a free tier or a test key that you provide.
-  - An RPC provider serves Rootstock Mainnet (chain ID 30), Testnet (chain ID 31) or both. Its endpoint answers `eth_chainId` with the right value, and `eth_blockNumber` returns a block close to the latest one on the [Rootstock Explorer](https://explorer.rootstock.io/).
+  - An RPC provider serves Rootstock Mainnet (chain ID 30), Testnet (chain ID 31) or both. Its endpoint answers `eth_chainId` with the right value, and `eth_blockNumber` returns a block close to the latest one on the explorer for that network: the [Mainnet explorer](https://explorer.rootstock.io/) or the [Testnet explorer](https://explorer.testnet.rootstock.io/).
   - A tool, wallet or app uses Rootstock directly. It has deployed contracts, transactions or a working integration with Rootstock features such as rBTC, the PowPeg, Flyover, RNS or RIF.
 * **Rootstock in its own docs:** The product's own documentation names Rootstock and shows how to use it.
 * **Maintained:** The product or its repository has recent releases or commits, and someone answers questions about it.
@@ -181,7 +181,7 @@ Include this evidence in the issue and in the pull request:
     --data '{"jsonrpc":"2.0","method":"eth_chainId","params":[],"id":1}' \
     https://YOUR-RPC-ENDPOINT
 
-  # Repeat with eth_blockNumber and compare the result with the Rootstock Explorer
+  # Repeat with eth_blockNumber and compare the result with the explorer for the same network
   curl -s -X POST -H "Content-Type: application/json" \
     --data '{"jsonrpc":"2.0","method":"eth_blockNumber","params":[],"id":2}' \
     https://YOUR-RPC-ENDPOINT
@@ -198,7 +198,7 @@ Add one `CardsGridItem` or `FilterItem` entry, in the same format as the other e
 Maintainers check each listing before they merge it:
 
 1. Confirm that the listing request issue was approved.
-2. Run the test calls, or check the contracts and transactions on the [Rootstock Explorer](https://explorer.rootstock.io/).
+2. Run the test calls, or check the contracts and transactions on the explorer for the network in the evidence: the [Mainnet explorer](https://explorer.rootstock.io/) or the [Testnet explorer](https://explorer.testnet.rootstock.io/).
 3. Open the product's Rootstock documentation and confirm the claims in the listing.
 4. Check the repository's age and activity, where a public repository exists.
 5. Check that the entry matches the page format and passes Vale.
