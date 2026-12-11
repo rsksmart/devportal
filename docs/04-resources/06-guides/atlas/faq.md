@@ -17,6 +17,8 @@ Atlas Bridge is a cross-chain bridge for Rootstock. It helps you move supported 
 
 The standalone PowPeg App at `powpeg.rootstock.io` was retired on November 25, 2026, when Atlas came out of beta. Its native peg-in and peg-out flows are available in [Atlas](https://atlas.rootstock.io/). The PowPeg protocol itself is unchanged. To learn how it secures BTC and rBTC transfers, see [PowPeg protocol](/concepts/foundations/powpeg/).
 
+If you started a peg-in or peg-out in the PowPeg App, you can still check it on the [PowPeg App transaction status page](https://powpeg.rootstock.io/).
+
 ## Which networks and assets does Atlas support?
 Support depends on provider availability and network conditions. Check the current supported pairs in the Atlas interface and in the [Atlas guide](/resources/guides/atlas/).
 
@@ -64,6 +66,8 @@ You may encounter:
 * Bitcoin network fees (miners’ fees)
 * Destination-chain gas fees
 * Provider service fees and spread
+
+A native PowPeg transaction has no service fee. A native peg-in costs only the Bitcoin network fee. A native peg-out costs the estimated Bitcoin release fee plus Rootstock gas.
 
 All applicable fees are displayed before you confirm the transaction.
 

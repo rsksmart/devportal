@@ -20,18 +20,29 @@ The process of conversion utilises a [Powpeg](/concepts/foundations/powpeg/) mec
 
 ## Address Compatibility
 
-There are two main ways to perform a peg-in:
+Not every Bitcoin address can fund a peg-in. Check the type of the address you send BTC from before you start.
 
-1. **Direct Peg-in (Legacy)**: You can send funds directly from your wallet to a [Federation address](/concepts/foundations/powpeg/) or using [Atlas](https://atlas.rootstock.io/). This method is only supported for two specific address types:
-    - Legacy Addresses (P2PKH): Starts with a `1`. These addresses are the original Bitcoin address format.
-    - SegWit Compatible Addresses (P2SH-P2WPKH): Starts with a `3`. These addresses support Segregated Witness (SegWit), a type of upgrade to the Bitcoin network.
+| Address type | Starts with | Can fund a peg-in |
+|---|---|---|
+| Legacy (P2PKH) | `1` | Yes, directly or with Atlas |
+| Nested SegWit (P2SH-P2WPKH) | `3` | Yes, directly or with Atlas, if your wallet exposes the public key |
+| Native SegWit (P2WPKH) | `bc1q` | Yes, with Atlas only |
+| Native SegWit script (P2WSH) | `bc1q`, 62 characters long | No |
+| Taproot (P2TR) | `bc1p` | No |
+| Other P2SH, such as multisig or P2SH-P2WSH | `3` | No |
 
-2. **Using Atlas (Modern)**: For other address types, use [Atlas](https://atlas.rootstock.io/), which offers a smoother experience and faster peg-ins. Required for addresses such as:
-    - Native SegWit (Bech32): Starts with `bc1`. This is the newest address format. You can't use it for a direct peg-in because it requires the `OP_RETURN` field to be included in the transaction. Atlas includes this field directly from the destination address.
+On Testnet, these addresses start with `m` or `n`, `2`, `tb1q` and `tb1p`.
+
+A direct peg-in sends BTC straight to the [federation address](/concepts/foundations/powpeg/). It works only from legacy and nested SegWit addresses. A native SegWit (`bc1q`) address needs `OP_RETURN` data in the transaction, and [Atlas](https://atlas.rootstock.io/) adds it for you.
+
+:::warning[Check the address type and amount before you send]
+
+A peg-in below the minimum of 0.005 BTC isn't refunded. BTC sent from a P2WSH or Taproot address, or from a native SegWit address without the `OP_RETURN` data that Atlas adds, may not be refunded either.
+:::
 
 :::tip[Tip]
 
-The address verifier on this page is designed to check for direct peg-in compatibility only. If you are using a Native Segwit (Bech32) address, you will need to use [Atlas](https://atlas.rootstock.io/) to perform a peg-in.
+The address verifier on this page checks the address format only. It can't tell a single-signature `3` address from a multisig one.
 :::
 
 ## Address verifier
