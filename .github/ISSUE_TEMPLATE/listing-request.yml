@@ -74,7 +74,7 @@ body:
     id: entry
     attributes:
       label: Proposed listing entry
-      description: The `CardsGridItem` or `FilterItem` entry you plan to add, with one factual sentence as the description.
+      description: The entry you plan to add, in the format the page already uses (a `CardsGridItem`, a `FilterItem` or a table row), with one factual sentence as the description.
       render: mdx
   - type: checkboxes
     id: confirm

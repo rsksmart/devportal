@@ -191,7 +191,7 @@ Include this evidence in the issue and in the pull request:
 
 ### Listing Format
 
-Add one `CardsGridItem` or `FilterItem` entry, in the same format as the other entries on the page. Keep the description to one factual sentence about what the product does on Rootstock. Add a separate page only if a maintainer asks for one.
+Add one entry in the format the page already uses. Most pages use a `CardsGridItem` or `FilterItem`, and the [wallets page](https://dev.rootstock.io/dev-tools/wallets/) uses a row in its compatibility table. Keep the description to one factual sentence about what the product does on Rootstock. Add a separate page only if a maintainer asks for one.
 
 ### How Maintainers Review a Listing
 
