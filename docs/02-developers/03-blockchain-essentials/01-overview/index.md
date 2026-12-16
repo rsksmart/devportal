@@ -144,6 +144,16 @@ Response on Ethereum:
 }
 ```
 
+:::info[Starting with Cardamom 10.0.0]
+
+- A simulated direct call to a native contract, such as the Bridge, that throws returns error `-32015`. Before, `eth_estimateGas` returned a gas estimate and `eth_call` returned an empty result.
+- `eth_estimateGas` simulates the transaction as it runs once mined. A direct call to a native contract method that accepts only local calls fails the estimate.
+- A simulated transaction that fails a check before execution, such as gas below its intrinsic cost, returns error `-32010` with the reason.
+
+See [eth_call](/node-operators/json-rpc/method-details-part-1/#eth_call) and [eth_estimateGas](/node-operators/json-rpc/method-details-part-1/#eth_estimategas) for details.
+
+:::
+
 ## EVM Compatible Smart Contracts
 
 If you are familiar with smart contract development or dApp development using solidity, web3, and other compatible technologies; you might be excited to know that the Rootstock Virtual Machine (RVM) is compatible with the Ethereum Virtual machine (EVM).

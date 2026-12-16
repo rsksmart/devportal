@@ -51,7 +51,7 @@ Here are some frequently asked questions about the Rootstock and RIF Platforms.
     <Accordion.Item eventKey="5">
     <Accordion.Header as="h3">What is the current state of the Rootstock project?</Accordion.Header>
     <Accordion.Body>
-      - As of February 2025, the latest released version of Rootstock is the [Lovell v7.0.0](https://github.com/rsksmart/rskj/releases), an update that is mainly focused on bringing Ethereum compatibility enhancements to the Rootstock virtual machine, along with notable improvements and performance optimization in the PowPeg protocol. Read more [Introducing Lovell 7.0.0: What You Need To Know About Rootstock’s Upcoming Network Upgrade](https://blog.rootstock.io/noticia/introducing-lovell-7-0-0/)
+      - As of December 2026, the latest released version of Rootstock is [Cardamom v10.0.0](https://github.com/rsksmart/rskj/releases/tag/CARDAMOM-10.0.0). It focuses on the PowPeg. It makes peg-out times more predictable during PowPeg migrations, and adds a size limit on release transactions, deterministic selection of the next peg-out to confirm, and a new peg-out registration method. It also defines failure semantics for direct calls to precompiled contracts. All releases are listed on the [RSKj releases page](https://github.com/rsksmart/rskj/releases).
       - Live statistics about the entire Rootstock network are available at Rootstock Stats, and all the necessary source codes can be found at the Rootstock GitHub organization: [github.com/rsksmart](https://github.com/rsksmart).
     </Accordion.Body>
   </Accordion.Item>

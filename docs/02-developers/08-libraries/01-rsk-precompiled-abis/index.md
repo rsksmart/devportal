@@ -87,3 +87,9 @@ If the version to be installed is not defined in the command line, the version w
 | 6.5.0-ARROWHEAD  | ARROWHEAD-6.5.0   |
 | 6.5.1-ARROWHEAD  | ARROWHEAD-6.5.1   |
 | 7.0.0-LOVELL     | LOVELL-7.0.0      |
+| 7.1.0-LOVELL     | LOVELL-7.0.0      |
+| 8.0.0-REED       | REED-8.0.0        |
+| 8.1.0-REED       | REED-8.1.0        |
+| 8.1.1-REED       | REED-8.1.0        |
+| 9.0.0-VETIVER    | VETIVER-9.0.0     |
+| 10.0.0-CARDAMOM  | CARDAMOM-10.0.0   |
