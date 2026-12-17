@@ -1,7 +1,7 @@
 {
   "openrpc" : "1.2.6",
   "info" : {
-    "version" : "9.1.0-SNAPSHOT",
+    "version" : "10.1.0-SNAPSHOT",
     "title" : "RSKj JSON-RPC",
     "description" : "This API lets you interact with a RSK client via JSON-RPC",
     "license" : {
@@ -93,6 +93,7 @@
     } ]
   }, {
     "name" : "eth_call",
+    "description" : "If the execution reverts, or ends with an exception such as a failing native contract call or running out of gas, the method returns error -32015 instead of a result. A revert reports `VM Exception while processing transaction: revert <reason>` or `VM Exception while processing transaction: transaction reverted`. An exception reports `VM Exception while processing transaction: execution failed`. This holds whether or not RSKIP692 is active. \n\n If the transaction fails a check that runs before execution, such as having gas below its intrinsic cost or create init code above the RSKIP438 size limit, the method returns error -32010 with the reason, for example `Not enough gas for transaction execution: tx needs: 21000 tx sent: 20000`. \n\n The `gas` value is read as an unsigned integer. If it is omitted, it defaults to 100000000000000. Any value above the `rpc.callGasCap` node setting (10000000 by default) is reduced to that cap. Setting the cap to 0 disables it, in which case a value above 2^63 - 1 is reduced to 2^63 - 1.",
     "summary" : "Executes a new message call (locally) immediately without creating a transaction on the block chain.",
     "params" : [ {
       "$ref" : "#/components/contentDescriptors/TransactionCreate"
@@ -106,6 +107,10 @@
         "$ref" : "#/components/schemas/Bytes"
       }
     },
+    "errors" : [ {
+      "code" : -32015,
+      "message" : "VM Exception while processing transaction"
+    } ],
     "examples" : [ {
       "name" : "callExample",
       "description" : "callExample",
@@ -168,12 +173,12 @@
     } ]
   }, {
     "name" : "eth_estimateGas",
-    "description" : "Generates and returns an estimate of how much gas is necessary to allow the transaction to complete. The transaction will not be added to the blockchain. Note that the estimate may be significantly more than the amount of gas actually used by the transaction, for a variety of reasons including EVM mechanics and node performance. \n\n See `eth_call` parameters, expect that all properties are optional. If no gas limit is specified geth uses the block gas limit from the pending block as an upper bound. As a result the returned estimate might not be enough to executed the call/transaction when the amount of gas is higher than the pending block gas limit.",
+    "description" : "Generates and returns an estimate of how much gas is necessary to allow the transaction to complete. The transaction will not be added to the blockchain. Note that the estimate may be significantly more than the amount of gas actually used by the transaction, for a variety of reasons including EVM mechanics and node performance. \n\n See `eth_call` parameters, except that all properties are optional. The estimate always runs with the node's `rpc.gasEstimationCap` setting as its gas limit, 6800000 by default, and ignores the `gas` property. A transaction that needs more gas than the cap fails the estimate. \n\n If the execution reverts, or ends with an exception such as a failing native contract call or running out of gas, the method returns error -32015 instead of a result. A revert reports `VM Exception while processing transaction: revert <reason>` or `VM Exception while processing transaction: transaction reverted`. An exception reports `VM Exception while processing transaction: execution failed`. This holds whether or not RSKIP692 is active. \n\n If the transaction fails a check that runs before execution, such as an intrinsic cost above the cap or create init code above the RSKIP438 size limit, the method returns error -32010 with the reason, for example `Not enough gas for transaction execution: tx needs: 7221000 tx sent: 6800000`. \n\n The estimate simulates the transaction as it would run once mined, not as a local call. A direct call to a native contract method that accepts only local calls therefore fails the estimate with error -32015. When a contract makes that call, the call returns 0 to the contract, and the estimate fails only if the contract then reverts.",
     "summary" : "Calculates an estimate of how much gas is necessary to allow the transaction to complete",
     "params" : [ {
       "$ref" : "#/components/contentDescriptors/TransactionCreate"
     }, {
-      "$ref" : "#/components/contentDescriptors/ExecutionBlockNumberOrTag"
+      "$ref" : "#/components/contentDescriptors/OptionalBlockRefOrExecutionNumberOrTag"
     } ],
     "result" : {
       "name" : "gasUsed",
@@ -182,12 +187,16 @@
         "$ref" : "#/components/schemas/IntegerHex"
       }
     },
+    "errors" : [ {
+      "code" : -32015,
+      "message" : "VM Exception while processing transaction"
+    } ],
     "examples" : [ {
       "name" : "gasEstimation",
       "params" : [ {
         "$ref" : "#/components/schemas/TransactionCreateExampleParam"
       }, {
-        "name" : "blockNumberOrTag",
+        "name" : "blockRefOrNumberOrTag",
         "value" : "latest"
       } ],
       "result" : {
@@ -248,7 +257,7 @@
       }
     }, {
       "name" : "getBalanceAtBlockHashExample",
-      "description" : "Referencing the block by hash instead of by tag, using the block reference object form. `requireCanonical` travels as the JSON string `\"true\"`, not as a boolean.",
+      "description" : "Referencing the block by hash instead of by tag, using the block reference object form. This example sends `requireCanonical` as the JSON string `\"true\"`; a JSON boolean is accepted too.",
       "params" : [ {
         "name" : "address",
         "value" : "0xc94770007dda54cF92009BFF0dE90c06F603a09f"
@@ -1139,6 +1148,7 @@
   }, {
     "name" : "eth_sendTransaction",
     "summary" : "Creates new message call transaction or a contract creation, if the data field contains code.",
+    "description" : "If `gas` is omitted, the transaction is sent with a gas limit of 90000.",
     "params" : [ {
       "$ref" : "#/components/contentDescriptors/TransactionCreate"
     } ],
@@ -1755,7 +1765,7 @@
     "schemas" : {
       "BlockNumberOrTag" : {
         "title" : "blockNumberOrTag",
-        "description" : "A block, given as its height in hex or as a tag. A height in decimal is rejected: the block is looked up by `Web3InformationRetriever`, which parses the number as hex and requires the `0x` prefix.\n\nA 32-byte block hash is also accepted in this position and resolves to that block. It is deliberately left out of the union above: the node does not distinguish a hash-length hex string from a height, so the capability is a side effect of how the identifier is parsed rather than a designed one, and publishing it would make it breaking to narrow. Look a block up by hash through the block reference object instead.",
+        "description" : "A block, given as its height in hex or as a tag. A height in decimal is rejected: the block is looked up by `Web3InformationRetriever`, which parses the number as hex and requires the `0x` prefix.\n\nA string of `0x` and exactly 64 hex digits is always read as a 32-byte block hash, never as a height, so a height zero-padded to that length is not accepted. The hash is listed in `blockRefOrNumberOrTag`, the block parameter of the methods that read account state, rather than here: this union also describes the `...ByNumber` methods.",
         "oneOf" : [ {
           "$ref" : "#/components/schemas/BlockNumberHex"
         }, {
@@ -1817,7 +1827,7 @@
       },
       "ExecutionBlockNumberOrTag" : {
         "title" : "executionBlockNumberOrTag",
-        "description" : "A block to execute against, given as its height in hex or in decimal, or as a tag. The decimal form is accepted because the block is resolved by `ExecutionBlockRetriever`, which parses both bases; the block-reading methods resolve through `Web3InformationRetriever`, which parses hex only and answers `invalid blocknumber` for a decimal height. It is not the only place decimal is taken -- `eth_getBlocksByNumber` parses its own height and accepts both bases too -- but among the methods that take a block parameter it is what separates executing from reading.",
+        "description" : "A block to execute against, given as its height in hex or in decimal, or as a tag. The decimal form is accepted because the block is resolved by `ExecutionBlockRetriever`, which parses both bases; the block-reading methods resolve through `Web3InformationRetriever`, which parses hex only and answers `invalid blocknumber` for a decimal height. It is not the only place decimal is taken -- `eth_getBlocksByNumber` parses its own height and accepts both bases too -- but among the methods that take a block parameter it is what separates executing from reading.\n\nAs for the reading methods, a string of `0x` and exactly 64 hex digits is always read as a 32-byte block hash, never as a height, so a height zero-padded to that length is not accepted. The hash is listed next to this union in `blockRefOrExecutionNumberOrTag`.",
         "oneOf" : [ {
           "$ref" : "#/components/schemas/BlockNumberHex"
         }, {
@@ -2063,7 +2073,7 @@
           "gas" : {
             "title" : "transactionGas",
             "type" : "string",
-            "description" : "Integer of the gas provided for the transaction execution. It will return unused gas. Default: 90000."
+            "description" : "Integer of the gas provided for the transaction execution. It will return unused gas. The default and any cap depend on the method."
           },
           "gasPrice" : {
             "title" : "transactionGasPrice",
@@ -2345,9 +2355,13 @@
       },
       "RequireCanonical" : {
         "title" : "requireCanonical",
-        "type" : "string",
-        "description" : "Whether a block that is not on the canonical chain is acceptable. Send it as the JSON string `\"true\"` or `\"false\"`, not as a JSON boolean: the node reads the whole object as a map of strings, so a non-string value fails during deserialisation, before this field is inspected. A string other than those two is rejected with `Invalid input: requireCanonical must be a String \"true\" or \"false\"`. It is only consulted alongside `blockHash`; when it is `\"true\"` and the referenced block is not on the canonical chain, the node answers with a block-not-found error stating the block is not canonical.",
-        "enum" : [ "true", "false" ]
+        "description" : "Whether a block that is not on the canonical chain is acceptable. A JSON boolean; the JSON strings `\"true\"` and `\"false\"` are also accepted. Any other value is rejected with `-32602`. It is only consulted alongside `blockHash`; when it is true and the referenced block is not on the canonical chain, the node answers with a block-not-found error stating the block is not canonical.",
+        "oneOf" : [ {
+          "type" : "boolean"
+        }, {
+          "type" : "string",
+          "enum" : [ "true", "false" ]
+        } ]
       },
       "LogExampleResult" : {
         "name" : "result",
@@ -2393,7 +2407,7 @@
       "BlockRef" : {
         "title" : "blockRef",
         "type" : "object",
-        "description" : "Object defining block references, for a method that reads the block. At least one of `blockHash` or `blockNumber` must be present; the node rejects an object carrying neither with `Invalid block input`. `blockNumber` is hex only here -- a decimal height is answered with `invalid blocknumber`. The method that executes against the block rather than reading it takes `executionBlockRef`, which also accepts decimal.",
+        "description" : "Object defining block references, for a method that reads the block. At least one of `blockHash` or `blockNumber` must be present; the node rejects an object carrying neither with `Invalid block input`. `blockNumber` is hex only here -- a decimal height is answered with `invalid blocknumber`. The methods that execute against the block rather than reading it take `executionBlockRef`, which also accepts decimal. `blockNumber` must be a height: a 32-byte block hash there is rejected with `-32602`, because only `blockHash` is checked against `requireCanonical`.",
         "properties" : {
           "blockHash" : {
             "$ref" : "#/components/schemas/BlockHash"
@@ -2472,7 +2486,7 @@
       "ExecutionBlockRef" : {
         "title" : "executionBlockRef",
         "type" : "object",
-        "description" : "A block reference for a method that executes against the block rather than reading it. It is the same object as `blockRef`, except that `blockNumber` may be given in decimal as well as in hex: the height is resolved by `ExecutionBlockRetriever`, which parses both bases, where the reading methods go through `Web3InformationRetriever` and take hex only. At least one of `blockHash` or `blockNumber` must be present; the node rejects an object carrying neither with `Invalid block input`.",
+        "description" : "A block reference for a method that executes against the block rather than reading it. It is the same object as `blockRef`, except that `blockNumber` may be given in decimal as well as in hex: the height is resolved by `ExecutionBlockRetriever`, which parses both bases, where the reading methods go through `Web3InformationRetriever` and take hex only. At least one of `blockHash` or `blockNumber` must be present; the node rejects an object carrying neither with `Invalid block input`. `blockNumber` must be a height: a 32-byte block hash there is rejected with `-32602`, because only `blockHash` is checked against `requireCanonical`.",
         "properties" : {
           "blockHash" : {
             "$ref" : "#/components/schemas/BlockHash"
@@ -2639,12 +2653,15 @@
       },
       "BlockRefOrExecutionNumberOrTag" : {
         "name" : "blockRefOrNumberOrTag",
-        "description" : "The block to execute against, given as its height in hex or in decimal, as a tag, or as a block reference object",
+        "description" : "The block to execute against, given as its height in hex or in decimal, as a tag, as a 32-byte block hash, or as a block reference object",
         "required" : true,
         "schema" : {
           "title" : "blockRefOrExecutionNumberOrTag",
-          "oneOf" : [ {
+          "description" : "A string of `0x` and exactly 64 hex digits is always read as a block hash, never as a height.",
+          "anyOf" : [ {
             "$ref" : "#/components/schemas/ExecutionBlockRef"
+          }, {
+            "$ref" : "#/components/schemas/BlockHash"
           }, {
             "$ref" : "#/components/schemas/ExecutionBlockNumberOrTag"
           } ]
@@ -2678,12 +2695,15 @@
       },
       "BlockRefOrNumberOrTag" : {
         "name" : "blockRefOrNumberOrTag",
-        "description" : "The block to read, given as its height in hex, as a tag, or as a block reference object",
+        "description" : "The block to read, given as its height in hex, as a tag, as a 32-byte block hash, or as a block reference object",
         "required" : true,
         "schema" : {
           "title" : "blockRefOrNumberOrTag",
-          "oneOf" : [ {
+          "description" : "A string of `0x` and exactly 64 hex digits is always read as a block hash, never as a height.",
+          "anyOf" : [ {
             "$ref" : "#/components/schemas/BlockRef"
+          }, {
+            "$ref" : "#/components/schemas/BlockHash"
           }, {
             "$ref" : "#/components/schemas/BlockNumberOrTag"
           } ]
@@ -2694,14 +2714,6 @@
         "description" : "The Number of total uncles in the given block",
         "schema" : {
           "$ref" : "#/components/schemas/IntegerOrNull"
-        }
-      },
-      "ExecutionBlockNumberOrTag" : {
-        "name" : "blockNumberOrTag",
-        "description" : "The block to execute against, given as its height in hex or in decimal, or as a tag. Optional: the call is executed against the best block when it is omitted.",
-        "required" : false,
-        "schema" : {
-          "$ref" : "#/components/schemas/ExecutionBlockNumberOrTag"
         }
       },
       "Transaction" : {
@@ -2774,6 +2786,22 @@
         "description" : "The height of the most recent block, in hex",
         "schema" : {
           "$ref" : "#/components/schemas/BlockNumberHex"
+        }
+      },
+      "OptionalBlockRefOrExecutionNumberOrTag" : {
+        "name" : "blockRefOrNumberOrTag",
+        "description" : "The block to execute against, given as its height in hex or in decimal, as a tag, as a 32-byte block hash, or as a block reference object. Optional: the call is executed against the best block when it is omitted.",
+        "required" : false,
+        "schema" : {
+          "title" : "optionalBlockRefOrExecutionNumberOrTag",
+          "description" : "A string of `0x` and exactly 64 hex digits is always read as a block hash, never as a height.",
+          "anyOf" : [ {
+            "$ref" : "#/components/schemas/ExecutionBlockRef"
+          }, {
+            "$ref" : "#/components/schemas/BlockHash"
+          }, {
+            "$ref" : "#/components/schemas/ExecutionBlockNumberOrTag"
+          } ]
         }
       }
     }
